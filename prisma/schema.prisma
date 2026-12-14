@@ -478,3 +478,14 @@ enum ScheduledPostStatus {
   FAILED
   CANCELED
 }
+
+/// Datos de la app de Meta cargados desde «Primeros pasos», para no tener que
+/// tocar variables del servidor. Una sola fila (id "app"). Los secretos van
+/// cifrados con ENCRYPTION_KEY. Si están, pisan a las variables de entorno.
+model AppConfig {
+  id                 String   @id @default("app")
+  instagramAppId     String?
+  instagramAppSecret String?
+  facebookAppSecret  String?
+  updatedAt          DateTime @updatedAt
+}

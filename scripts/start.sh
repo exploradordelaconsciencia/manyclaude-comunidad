@@ -1,8 +1,13 @@
 #!/bin/sh
-# Un solo Dockerfile, tres procesos en Railway. Cada servicio define PROCESS.
+# Un solo Dockerfile, tres procesos en Railway. Cada servicio define PROCESS;
+# si no, se usa el nombre del servicio en Railway (web, worker o cron).
 set -e
 
-case "${PROCESS:-web}" in
+PROCESS="${PROCESS:-${RAILWAY_SERVICE_NAME:-web}}"
+# En Railway el dominio público apunta al 8080.
+if [ -z "${PORT:-}" ] && [ -n "${RAILWAY_ENVIRONMENT:-}" ]; then PORT=8080; fi
+
+case "$PROCESS" in
   web)
     # Las migraciones las aplica solo el web, antes de arrancar.
     # -H :: escucha en IPv4 e IPv6 (la red privada de Railway usa IPv6).

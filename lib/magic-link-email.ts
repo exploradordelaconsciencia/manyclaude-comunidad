@@ -16,7 +16,7 @@ export async function sendMagicLink({ identifier: to, url, provider }: Params) {
 
   const resend = new Resend(apiKey);
   const { error } = await resend.emails.send({
-    from: provider.from ?? process.env.EMAIL_FROM!,
+    from: provider.from || process.env.EMAIL_FROM || "ManyClaude <onboarding@resend.dev>",
     to,
     subject: "Tu acceso a ManyClaude",
     text: `Entrá a ManyClaude con este link (vence en 15 minutos):\n\n${url}\n\nSi no lo pediste, ignorá este mail.`,

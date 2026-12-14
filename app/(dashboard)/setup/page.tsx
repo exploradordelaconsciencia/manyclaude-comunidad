@@ -6,6 +6,8 @@ import { prisma } from "@/lib/db/client";
 import { getBaseUrl } from "@/lib/env";
 import { getWorkerHealth } from "@/lib/ops/worker-health";
 import { ensureWorkspaceForUser } from "@/lib/workspace";
+import { loadMetaAppConfig } from "@/lib/meta/app-config";
+import { saveMetaApp } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +30,7 @@ export default async function SetupPage() {
     session.user.email
   );
 
+  await loadMetaAppConfig(true);
   const base = getBaseUrl().replace(/\/$/, "");
   const env = (name: string) => Boolean(process.env[name]?.trim());
 
@@ -58,9 +61,12 @@ export default async function SetupPage() {
       todo: "Cargá RESEND_API_KEY en Railway → servicio «web» → Variables.",
     },
     {
-      title: "App de Instagram cargada",
-      ok: env("INSTAGRAM_APP_ID") && env("INSTAGRAM_APP_SECRET"),
-      todo: "Cargá INSTAGRAM_APP_ID e INSTAGRAM_APP_SECRET (los sacás de tu app de Meta, paso 4 de la guía) en Railway → servicio «web» → Variables.",
+      title: "Datos de tu app de Meta cargados",
+      ok:
+        env("INSTAGRAM_APP_ID") &&
+        env("INSTAGRAM_APP_SECRET") &&
+        env("FACEBOOK_APP_SECRET"),
+      todo: "Pegalos en el formulario «Tu app de Meta», más abajo en esta página.",
     },
     {
       title: "Cuenta de Instagram conectada",
@@ -134,6 +140,62 @@ export default async function SetupPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+
+      <section>
+        <h2 className="text-lg font-medium">Tu app de Meta</h2>
+        <p className="mt-1 text-sm text-muted">
+          Se guardan cifrados. Si ya cargaste una clave, dejá el campo vacío
+          para conservarla.
+        </p>
+        <form
+          action={saveMetaApp}
+          className="mt-3 space-y-4 rounded-lg border border-border bg-surface p-4"
+        >
+          <label className="block">
+            <span className="text-sm text-muted">
+              Identificador de la app de Instagram (Instagram → Configuración de la API con inicio de sesión de Instagram)
+            </span>
+            <input
+              name="instagramAppId"
+              defaultValue={process.env.INSTAGRAM_APP_ID ?? ""}
+              inputMode="numeric"
+              autoComplete="off"
+              className="mt-1 w-full rounded border border-border bg-background px-3 py-2"
+            />
+          </label>
+          <label className="block">
+            <span className="text-sm text-muted">
+              Clave secreta de la app de Instagram (misma pantalla, «Mostrar»)
+            </span>
+            <input
+              name="instagramAppSecret"
+              type="password"
+              autoComplete="off"
+              placeholder={env("INSTAGRAM_APP_SECRET") ? "Guardada ✓" : ""}
+              className="mt-1 w-full rounded border border-border bg-background px-3 py-2"
+            />
+          </label>
+          <label className="block">
+            <span className="text-sm text-muted">
+              Clave secreta de la app (Configuración de la app → Básica)
+            </span>
+            <input
+              name="facebookAppSecret"
+              type="password"
+              autoComplete="off"
+              placeholder={env("FACEBOOK_APP_SECRET") ? "Guardada ✓" : ""}
+              className="mt-1 w-full rounded border border-border bg-background px-3 py-2"
+            />
+          </label>
+          <button
+            type="submit"
+            className="rounded bg-accent px-4 py-2 text-white hover:bg-accent-hover"
+          >
+            Guardar
+          </button>
+        </form>
       </section>
 
       <section>

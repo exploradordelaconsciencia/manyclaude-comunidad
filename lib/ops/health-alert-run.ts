@@ -88,8 +88,8 @@ async function checkMessaging(encrypted: string, igUserId: string): Promise<Toke
 
 async function sendMail(to: string, mail: AlertMail) {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!apiKey || !from) throw new Error("Faltan RESEND_API_KEY o EMAIL_FROM");
+  const from = process.env.EMAIL_FROM || "ManyClaude <onboarding@resend.dev>";
+  if (!apiKey) throw new Error("Falta RESEND_API_KEY");
   const { error } = await new Resend(apiKey).emails.send({
     from,
     to,
